@@ -880,7 +880,7 @@ function rProd(){
   $('#pInfo').textContent=L.length+' produto'+(L.length===1?'':'s');
   const tb=$('#pTable');tb.classList.toggle('wide',pView!=='res');
   if(!S.products.length){tb.innerHTML='<div class="empty">Nenhum produto salvo. Na aba Marketplaces, dê um nome ao produto e clique em “Salvar produto”.</div>';return}
-  const base=pr=>`<td class="nm stk"><input data-pf="name" value="${esc(pr.name)}" aria-label="Nome"></td><td><input type="number" step="any" min="0" data-pf="price" value="${esc(pr.mk.price)}" aria-label="Preço de venda"></td><td><input type="number" step="any" min="0" data-pf="cost" value="${esc(pr.mk.cost)}" aria-label="Preço de compra"></td><td><input type="number" step="any" min="0" data-pf="pack" value="${esc(pr.mk.pack)}" aria-label="Embalagem"></td>`;
+  const base=pr=>`<td class="nm stk"><div style="display:flex;align-items:center;gap:4px"><input data-pf="name" value="${esc(pr.name)}" aria-label="Nome">${pr.url&&/^https:\/\//.test(pr.url)?`<a href="${esc(pr.url)}" target="_blank" rel="noopener" title="Abrir anúncio" style="color:var(--y);text-decoration:none">↗</a>`:''}</div></td><td><input type="number" step="any" min="0" data-pf="price" value="${esc(pr.mk.price)}" aria-label="Preço de venda"></td><td><input type="number" step="any" min="0" data-pf="cost" value="${esc(pr.mk.cost)}" aria-label="Preço de compra"></td><td><input type="number" step="any" min="0" data-pf="pack" value="${esc(pr.mk.pack)}" aria-label="Embalagem"></td>`;
   const acts=`<td class="act"><button class="ghost" data-pa="open">Abrir</button><button class="ghost" data-pa="dup" title="Duplicar" aria-label="Duplicar">⧉</button><button class="ghost" data-pa="del" title="Excluir" aria-label="Excluir">✕</button></td>`;
   if(pView==='res'){
     const head=`<colgroup><col style="width:12.5%"><col style="width:6.5%"><col style="width:6%"><col style="width:5%">${CH.map(()=>'<col style="width:7%"><col style="width:5.5%">').join('')}<col style="width:11%"><col style="width:9%"></colgroup>
@@ -892,7 +892,7 @@ function rProd(){
   const head=`<thead><tr><th class="stk"></th><th colspan="2" class="grp">Preços</th><th colspan="${cols.length}" class="grp">Seus custos</th><th colspan="${tx.length+1}" class="grp">Taxas <span class="bdg b-${ch.b}" style="vertical-align:1px;margin-left:4px">${ch.s}</span> ${ch.short}</th><th colspan="5" class="grp">Resultado</th><th></th></tr>
    <tr><th class="stk" style="text-align:left">Produto</th><th>Venda</th><th>Compra</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}<th>Comissão %</th>${tx.map(c=>`<th>${c[0]}</th>`).join('')}<th>Custos totais</th><th>Repasse</th><th>Lucro</th><th>Margem</th><th>Preço p/ meta</th><th></th></tr></thead>`;
   tb.innerHTML=`<table>${head}<tbody>${L.map(pr=>{const p=+pr.mk.price||0,f=fees(ch.id,p,pr.mk),sg=suggest(ch.id,pr.mk),cl=!p?'mut':f.profit<0?'neg':'pos';
-    return `<tr data-id="${esc(pr.id)}" class="${pr.id===S.mkProdId?'cur':''}"><td class="nm stk"><input data-pf="name" value="${esc(pr.name)}" aria-label="Nome"></td><td><input type="number" step="any" min="0" data-pf="price" value="${esc(pr.mk.price)}" aria-label="Venda"></td><td><input type="number" step="any" min="0" data-pf="cost" value="${esc(pr.mk.cost)}" aria-label="Compra"></td>
+    return `<tr data-id="${esc(pr.id)}" class="${pr.id===S.mkProdId?'cur':''}"><td class="nm stk"><div style="display:flex;align-items:center;gap:4px"><input data-pf="name" value="${esc(pr.name)}" aria-label="Nome">${pr.url&&/^https:\/\//.test(pr.url)?`<a href="${esc(pr.url)}" target="_blank" rel="noopener" title="Abrir anúncio" style="color:var(--y);text-decoration:none">↗</a>`:''}</div></td><td><input type="number" step="any" min="0" data-pf="price" value="${esc(pr.mk.price)}" aria-label="Venda"></td><td><input type="number" step="any" min="0" data-pf="cost" value="${esc(pr.mk.cost)}" aria-label="Compra"></td>
     ${cols.map(c=>`<td class="cc">${brl(f[c[1]])}</td>`).join('')}<td class="cc">${nf(f.pct*100,1)}%</td>${tx.map(c=>`<td class="cc">${brl(f[c[1]])}</td>`).join('')}<td class="cc">${brl(f.total)}</td><td class="cc">${brl(f.net)}</td><td class="cc ${cl}">${p?brl(f.profit):'—'}</td><td class="cc ${cl}">${p?pct(f.margin):'—'}</td><td class="cc y">${isFinite(sg)?brl(sg):'inviável'}</td>${acts}</tr>`}).join('')}</tbody></table>`;
 }
 $('#pView').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pView=b.dataset.v;rProd()}});
@@ -981,6 +981,20 @@ $('#pXlsx').onclick=async()=>{if(!S.products.length)return toast('Salve pelo men
   const dl=await window.claude?.use?.('downloads');if(!dl){try{const blob=new Blob([buildXlsx()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${(S.cfg.co||'BOUT').toUpperCase()} - Produtos ${TODAY()}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Planilha Excel baixada')}catch(e){toast('Não foi possível baixar')}return}
   try{await dl.save({filename:`${(S.cfg.co||'BOUT').toUpperCase()} - Produtos ${TODAY()}.xlsx`,data:buildXlsx()});toast('Planilha Excel baixada')}
   catch(e){const c=e&&e.code;if(c==='declined')return;toast(c==='host_unavailable'?'Abra no navegador do computador para baixar':'Não foi possível baixar agora')}};
+
+/* ===== EXTENSÃO DO CHROME (anúncios do Mercado Livre) ===== */
+window.addEventListener('message',e=>{
+  if(e.source!==window||!e.data||e.data.source!=='bout-ext'||e.data.type!=='BOUT_IMPORT_PRODUCTS'||!Array.isArray(e.data.items))return;
+  const done=[];let added=0;
+  e.data.items.slice(0,200).forEach(it=>{if(!it||typeof it!=='object')return;done.push(String(it.uid||''));
+    const name=String(it.name||'Anúncio do Mercado Livre').slice(0,140),mk={...S.mk,...Object.fromEntries(Object.entries(it.mk||{}).filter(([k,v])=>['price','cost','pack','tax','ads','other','coupon','target','mlC','mlP','mlShip','mlFix'].includes(k)?isFinite(+v):k==='mlLog'&&(v==='full'||v==='flex')).map(([k,v])=>[k,k==='mlLog'?v:+v]))};
+    const url=typeof it.url==='string'&&/^https:\/\/([a-z0-9-]+\.)*mercadolivre\.com\.br\//.test(it.url)?it.url:'';
+    const ex=it.itemId&&S.products.find(x=>x.itemId===it.itemId);
+    if(ex){ex.name=name;ex.mk=mk;ex.url=url||ex.url;ex.upd=Date.now()}else{S.products.unshift({id:uid(),name,mk,itemId:String(it.itemId||''),url,upd:Date.now()});added++}});
+  save();window.postMessage({source:'bout-app',type:'BOUT_IMPORT_DONE',ids:done},location.origin);
+  if(view==='calculos'&&sub.calculos==='prod')render();toast(added?added+' anúncio'+(added>1?'s':'')+' do Mercado Livre na planilha':'Anúncio atualizado na planilha');
+});
+setTimeout(()=>window.postMessage({source:'bout-app',type:'BOUT_APP_READY'},location.origin),600);
 
 /* ===== FUNIL + MAPA MENTAL ===== */
 const bd=$('#board');bd.addEventListener('scroll',()=>{bd.scrollLeft=0;bd.scrollTop=0});

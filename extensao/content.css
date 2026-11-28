@@ -1,0 +1,4 @@
+#bout-fab{position:fixed;right:18px;bottom:22px;z-index:2147483646;display:flex;align-items:center;gap:8px;padding:10px 16px 10px 10px;border:0;border-radius:999px;background:#111113;color:#fff;font:700 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 10px 30px -8px rgba(0,0,0,.55),0 0 0 1px rgba(255,200,0,.5);cursor:pointer;transition:transform .15s}
+#bout-fab:hover{transform:translateY(-2px)}
+#bout-fab img{width:26px;height:26px;border-radius:7px;background:#232325;padding:2px}
+#bout-fab small{display:block;font-weight:600;font-size:11px;color:#FFC800;margin-top:3px}

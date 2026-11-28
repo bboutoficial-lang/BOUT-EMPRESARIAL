@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOUT Empresarial</title>
+<link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+<header>
+  <img src="icons/logo.png" alt="" class="lg">
+  <div class="bt"><b>BOUT</b><small>Empresarial</small></div>
+  <button class="ib" id="refresh" title="Ler o anúncio de novo" aria-label="Atualizar"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-t="anuncio" aria-selected="true">Anúncio</button>
+  <button data-t="comparar">Comparar <b id="cmpN" hidden></b></button>
+  <button data-t="acomp">Acompanhando <b id="trkN" hidden></b></button>
+  <button data-t="ajustes">Ajustes</button>
+</nav>
+<main>
+  <section id="t-anuncio"></section>
+  <section id="t-comparar" hidden></section>
+  <section id="t-acomp" hidden></section>
+  <section id="t-ajustes" hidden></section>
+</main>
+<div class="toast" id="toast"></div>
+<script src="sidepanel.js"></script>
+</body>
+</html>
