@@ -1181,7 +1181,7 @@ $('#spaceChip').onclick=openGate;$('#switchSpace').onclick=()=>{$('#modal').hidd
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 <script>window.BOUT_AUTH={"nome": "BOUT Empresarial", "h": "Sua estratégia,<br><span class=\"ba-shine\">num só lugar.</span>", "p": "Acompanhe <b>CPL, CAC, ROAS e ROI</b>, o funil e os estudos da sua empresa sem planilha.", "cards": [{"ic": "CPL", "cor": "#ffd21f", "t": "Custo por lead", "s": "calculado sozinho", "v": "R$ 7,08"}, {"ic": "✓", "cor": "#2ee6a0", "t": "ROAS da semana", "s": "5,08x sobre o investido"}, {"ic": "F", "cor": "#8b6bff", "light": 1, "t": "Funil do mês", "s": "veja onde o cliente trava"}, {"spark": 1, "t": "Métricas do dia", "s": "exemplo ilustrativo"}]};window.BOUT_SAIR_DEPOIS="#gear";window.BOUT_SAIR_CLASSE="gear";</script>
-<!-- ===== BOUT · Login seguro v2 (layout do CONNECT: senha + código no e-mail, captcha opcional, Sair) ===== -->
+<!-- ===== BOUT · Login seguro v3 (layout do CONNECT: e-mail + senha + captcha, Sair) ===== -->
 <style>
 #ba{--y:#ffd21f;--y2:#ffc400;--or:#ff9a3d;--g:#2ee6a0;--p:#8b6bff;position:fixed;inset:0;z-index:2147483000;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(360px,470px);align-items:center;gap:clamp(24px,5vw,90px);padding:clamp(20px,4.5vw,72px);background:#06060a;color:#f4f4f2;font-family:Geist,Inter,system-ui,-apple-system,sans-serif;overflow:auto;-webkit-font-smoothing:antialiased}
 #ba[hidden]{display:none}
@@ -1360,8 +1360,7 @@ function tela(nome){E.tela=nome;clearInterval(timer);capId=null;
  TABS.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===TABS.dataset.on)));
  let h='';
  if(nome==='login'){h=`<h1 id="baT">Entrar</h1><p class="ba-sub">Bem-vindo de volta. Entre com o seu e-mail e senha.</p>`+fld('baEm','E-mail','email',`autocomplete="username" inputmode="email" value="${e}" required`)+fld('baPw','Senha','password','autocomplete="current-password" required',1)+
-  `<div class="ba-row"><label class="ba-check"><input type="checkbox" id="baLem" ${lembrar()?'checked':''}> Manter-me conectado</label><button type="button" class="ba-lk" data-ir="esqueci">Esqueci minha senha</button></div>`+MSG+BTN('Entrar')+
-  `<div class="ba-info"><b>Proteção em duas etapas</b>Depois da senha, enviamos um código para o seu e-mail. Só com ele você entra.</div>`;
+  `<div class="ba-row"><label class="ba-check"><input type="checkbox" id="baLem" ${lembrar()?'checked':''}> Manter-me conectado</label><button type="button" class="ba-lk" data-ir="esqueci">Esqueci minha senha</button></div>`+MSG+BTN('Entrar');
   ALT.hidden=false;ALT.innerHTML='Ainda não tem conta? <button type="button" class="ba-lk" data-ir="criar">Criar minha conta</button>';}
  if(nome==='criar'){h=`<h1 id="baT">Criar conta</h1><p class="ba-sub">Leva um minuto. Enviaremos um código para confirmar o seu e-mail.</p>`+fld('baEm','E-mail','email',`autocomplete="email" inputmode="email" value="${e}" required`)+fld('baPw','Senha','password','autocomplete="new-password" minlength="8" placeholder="Mínimo de 8 caracteres" required',1,1)+fld('baPw2','Repita a senha','password','autocomplete="new-password" required',1)+MSG+BTN('Criar conta');
   ALT.hidden=false;ALT.innerHTML='Já tem conta? <button type="button" class="ba-lk" data-ir="login">Entrar</button>';}
@@ -1400,10 +1399,7 @@ F.addEventListener('submit',async ev=>{ev.preventDefault();erro('');if(!sb)retur
    const t1=await tokenCaptcha();
    const {error}=await sb.auth.signInWithPassword({email,password:senha,options:opc(t1)});
    if(error){if(/email not confirmed/i.test(error.message)){E.tipo='signup';await sb.auth.resend({type:'signup',email}).catch(()=>{});tela('codigo');return aviso('Sua conta ainda não foi confirmada. Enviamos um código para o seu e-mail.');}throw error;}
-   await sb.auth.signOut({scope:'local'});
-   const t2=await tokenCaptcha(true);
-   const r=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,...opc(t2)}});if(r.error)throw r.error;
-   E.tipo='email';tela('codigo');}
+   sucesso(entrou);}
   else if(E.tela==='criar'){const email=v('baEm').toLowerCase(),s1=$('baPw').value,s2=$('baPw2').value;
    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return erro('Digite um e-mail válido.');if(s1.length<8)return erro('A senha precisa ter pelo menos 8 caracteres.');if(s1!==s2)return erro('As senhas não são iguais.');
    E.email=email;ocupado(true);const t=await tokenCaptcha();
